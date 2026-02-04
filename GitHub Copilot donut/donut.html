@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Donut - Three.js</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        #title-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            backdrop-filter: blur(5px);
+        }
+
+        #title {
+            font-size: 48px;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5),
+                         0 0 30px rgba(255, 215, 0, 0.3);
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { text-shadow: 0 2px 10px rgba(0,0,0,0.5), 0 0 30px rgba(255, 215, 0, 0.3); }
+            50% { text-shadow: 0 2px 10px rgba(0,0,0,0.5), 0 0 40px rgba(255, 215, 0, 0.6); }
+        }
+
+        .emoji {
+            margin-right: 15px;
+            font-size: 50px;
+            animation: donutBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes donutBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            flex: 1;
+        }
+
+        #info {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        #info p {
+            margin: 5px 0;
+            opacity: 0.85;
+        }
+
+        #controls-panel {
+            position: absolute;
+            top: 100px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            min-width: 220px;
+        }
+
+        .control-label {
+            color: #FFD700;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+        }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #FFD700;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.5);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #FFD700;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.5);
+        }
+
+        .speed-value {
+            color: #FFD700;
+            font-weight: 600;
+            min-width: 35px;
+            text-align: right;
+            font-size: 12px;
+        }
+
+        .stats {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .stat-item {
+            color: #fff;
+            font-size: 11px;
+            margin: 5px 0;
+            opacity: 0.7;
+        }
+
+        .stat-label {
+            color: #FFD700;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div id="title-bar">
+        <div id="title">
+            <span class="emoji">🍩</span>
+            3D Donut
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="controls-panel">
+        <span class="control-label">Animation</span>
+        <div class="control-group">
+            <div class="button-group">
+                <button id="pauseBtn" class="active">⏸ Pause</button>
+                <button id="playBtn">▶ Play</button>
+            </div>
+        </div>
+
+        <span class="control-label">Rotation Speed</span>
+        <div class="control-group">
+            <div class="slider-group">
+                <input type="range" id="speedSlider" min="0" max="5" step="0.1" value="2">
+                <span class="speed-value" id="speedValue">2.0x</span>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item"><span class="stat-label">FPS:</span> <span id="fpsCounter">60</span></div>
+            <div class="stat-item"><span class="stat-label">Objects:</span> <span id="objectCounter">3</span></div>
+            <div class="stat-item">Drag to rotate • Scroll to zoom</div>
+        </div>
+    </div>
+
+    <div id="info">
+        <p>🎨 Chocolate frosting with colorful sprinkles</p>
+        <p>✨ Realistic lighting & shadow mapping</p>
+        <p>⚡ Optimized for performance</p>
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- OrbitControls -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        // Scene setup with optimized parameters
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0f0c29);
+        scene.fog = new THREE.Fog(0x0f0c29, 20, 30);
+
+        // Optimized camera for best presentation
+        const camera = new THREE.PerspectiveCamera(
+            65,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            1000
+        );
+        camera.position.set(0, 0.5, 4.5);
+        camera.lookAt(0, 0, 0);
+
+        // Renderer setup with optimizations
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFShadowShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Create procedural bump map for frosting texture
+        function createBumpMap() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#888888';
+            ctx.fillRect(0, 0, 256, 256);
+            
+            for (let i = 0; i < 1000; i++) {
+                const x = Math.random() * 256;
+                const y = Math.random() * 256;
+                const size = Math.random() * 3;
+                const opacity = Math.random() * 50;
+                ctx.fillStyle = `rgba(100, 100, 100, ${opacity / 255})`;
+                ctx.fillRect(x, y, size, size);
+            }
+            
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.magFilter = THREE.LinearFilter;
+            texture.minFilter = THREE.LinearMipmapLinearFilter;
+            return texture;
+        }
+
+        const bumpMap = createBumpMap();
+
+        // Enhanced Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1.1);
+        directionalLight.position.set(8, 14, 10);
+        directionalLight.castShadow = true;
+        directionalLight.shadow.mapSize.width = 2048;
+        directionalLight.shadow.mapSize.height = 2048;
+        directionalLight.shadow.camera.far = 40;
+        directionalLight.shadow.camera.left = -15;
+        directionalLight.shadow.camera.right = 15;
+        directionalLight.shadow.camera.top = 15;
+        directionalLight.shadow.camera.bottom = -15;
+        directionalLight.shadow.bias = -0.001;
+        scene.add(directionalLight);
+
+        // Point light for accent
+        const pointLight = new THREE.PointLight(0xffcc00, 0.9);
+        pointLight.position.set(-6, 4, 6);
+        pointLight.distance = 30;
+        scene.add(pointLight);
+
+        // Shadow plane for realistic ground shadow
+        const shadowPlaneGeometry = new THREE.PlaneGeometry(10, 10);
+        const shadowPlaneMaterial = new THREE.ShadowMaterial({ opacity: 0.3 });
+        const shadowPlane = new THREE.Mesh(shadowPlaneGeometry, shadowPlaneMaterial);
+        shadowPlane.receiveShadow = true;
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -1.5;
+        shadowPlane.position.z = 0;
+        scene.add(shadowPlane);
+
+        // Create base donut with bump map
+        const baseTorusGeometry = new THREE.TorusGeometry(2, 0.8, 32, 64);
+        const baseTorusMaterial = new THREE.MeshStandardMaterial({
+            color: 0xD4A574,
+            metalness: 0.25,
+            roughness: 0.55,
+            bumpMap: bumpMap,
+            bumpScale: 0.05,
+            emissive: 0x8B6914,
+            emissiveIntensity: 0.1
+        });
+        const baseTorus = new THREE.Mesh(baseTorusGeometry, baseTorusMaterial);
+        baseTorus.castShadow = true;
+        baseTorus.receiveShadow = true;
+        baseTorus.position.z = 0;
+        scene.add(baseTorus);
+
+        // Create frosting layer with enhanced bump mapping
+        const frostingTorusGeometry = new THREE.TorusGeometry(2, 0.8, 32, 64);
+        const frostingMaterial = new THREE.MeshStandardMaterial({
+            color: 0x6B4423,
+            metalness: 0.2,
+            roughness: 0.45,
+            bumpMap: bumpMap,
+            bumpScale: 0.08,
+            emissive: 0x3B2817,
+            emissiveIntensity: 0.15
+        });
+        const frostingTorus = new THREE.Mesh(frostingTorusGeometry, frostingMaterial);
+        frostingTorus.castShadow = true;
+        frostingTorus.receiveShadow = true;
+        frostingTorus.position.z = 0.05;
+        frostingTorus.rotation.x = 0.02;
+        scene.add(frostingTorus);
+
+        // Sprinkles colors
+        const sprinkleColors = [
+            0xFF6B6B, 0x4ECDC4, 0xFFE66D, 0xFF7EB9, 0x95E1D3,
+            0xFFA06B, 0xC7CEEA, 0xFFB6D9, 0x87CEEB, 0xFFD700,
+            0xFF69B4, 0x00CED1, 0xFFAF00, 0xFF1493, 0x3CB371
+        ];
+
+        // Enhanced sprinkles with better geometry
+        function createSprinkles(count = 55) {
+            const sprinklesGroup = new THREE.Group();
+            const sprinkleTypes = [];
+
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const tubeAngle = Math.random() * Math.PI * 2;
+                const majorRadius = 2;
+                const minorRadius = 0.8;
+
+                const x = (majorRadius + minorRadius * Math.cos(tubeAngle)) * Math.cos(angle);
+                const y = (majorRadius + minorRadius * Math.cos(tubeAngle)) * Math.sin(angle);
+                const z = minorRadius * Math.sin(tubeAngle) + 0.12;
+
+                let sprinkleGeometry;
+                const rand = Math.random();
+
+                if (rand < 0.5) {
+                    // Cylinder sprinkles (like real candy)
+                    sprinkleGeometry = new THREE.CylinderGeometry(0.04, 0.04, 0.35, 6);
+                } else if (rand < 0.75) {
+                    // Box sprinkles
+                    sprinkleGeometry = new THREE.BoxGeometry(0.06, 0.06, 0.25);
+                } else {
+                    // Cone sprinkles
+                    sprinkleGeometry = new THREE.ConeGeometry(0.05, 0.3, 8);
+                }
+
+                const sprinkleMaterial = new THREE.MeshStandardMaterial({
+                    color: sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)],
+                    metalness: 0.7,
+                    roughness: 0.2,
+                    emissive: 0x000000,
+                    emissiveIntensity: 0
+                });
+
+                const sprinkle = new THREE.Mesh(sprinkleGeometry, sprinkleMaterial);
+                sprinkle.position.set(x, y, z);
+                sprinkle.rotation.x = Math.random() * Math.PI;
+                sprinkle.rotation.y = Math.random() * Math.PI;
+                sprinkle.rotation.z = Math.random() * Math.PI;
+                sprinkle.castShadow = true;
+                sprinkle.receiveShadow = true;
+                sprinkle.scale.set(0.9 + Math.random() * 0.2, 0.9 + Math.random() * 0.2, 0.9 + Math.random() * 0.2);
+                sprinklesGroup.add(sprinkle);
+            }
+
+            return sprinklesGroup;
+        }
+
+        const sprinkles = createSprinkles(55);
+        scene.add(sprinkles);
+
+        // OrbitControls
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 2;
+        controls.enableZoom = true;
+        controls.enablePan = false;
+        controls.minDistance = 3;
+        controls.maxDistance = 8;
+        controls.autoRotateSpeed = 2;
+        controls.target.set(0, 0, 0);
+
+        // UI Control Variables
+        let isRotating = true;
+        let rotationSpeed = 2;
+        let frameCount = 0;
+        let lastTime = performance.now();
+        let fps = 60;
+
+        // UI Control Buttons
+        const pauseBtn = document.getElementById('pauseBtn');
+        const playBtn = document.getElementById('playBtn');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        const fpsCounter = document.getElementById('fpsCounter');
+        const objectCounter = document.getElementById('objectCounter');
+
+        pauseBtn.addEventListener('click', () => {
+            isRotating = false;
+            controls.autoRotate = false;
+            pauseBtn.classList.add('active');
+            playBtn.classList.remove('active');
+        });
+
+        playBtn.addEventListener('click', () => {
+            isRotating = true;
+            controls.autoRotate = true;
+            playBtn.classList.add('active');
+            pauseBtn.classList.remove('active');
+        });
+
+        speedSlider.addEventListener('input', (e) => {
+            rotationSpeed = parseFloat(e.target.value);
+            controls.autoRotateSpeed = rotationSpeed;
+            speedValue.textContent = rotationSpeed.toFixed(1) + 'x';
+        });
+
+        // Update object counter
+        objectCounter.textContent = scene.children.length;
+
+        // Handle window resize
+        window.addEventListener('resize', onWindowResize, false);
+
+        function onWindowResize() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        // FPS Counter
+        function updateFPS() {
+            frameCount++;
+            const currentTime = performance.now();
+            if (currentTime >= lastTime + 1000) {
+                fps = frameCount;
+                fpsCounter.textContent = fps;
+                frameCount = 0;
+                lastTime = currentTime;
+            }
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            controls.update();
+
+            if (isRotating) {
+                sprinkles.rotation.z += 0.0001 * rotationSpeed;
+            }
+
+            updateFPS();
+            renderer.render(scene, camera);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
