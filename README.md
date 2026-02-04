@@ -31,12 +31,18 @@ This repository compares the performance and output quality of different AI codi
 - **Total**: 3 min 1 sec
 - **Modifications**: None needed
 
+<img width="1918" height="973" alt="image" src="https://github.com/user-attachments/assets/c8b739d1-55b3-467b-b402-17c29fa063c4" />
+
+
 #### OpenAI Codex (VS Code) v0.4.69
 - **Prompt 1**: 21 seconds (2 modifications)
 - **Prompt 2**: 1 min 6 sec
 - **Prompt 3**: 34 seconds
 - **Total**: 2 min 1 sec
 - **Modifications**: 2 needed for CDN setup
+
+<img width="1919" height="984" alt="image" src="https://github.com/user-attachments/assets/a9396601-52a0-4433-ba74-ae446f451dcc" />
+
 
 #### Cursor Composer 1
 - **Prompt 1**: 8 seconds (1 modification)
@@ -45,12 +51,17 @@ This repository compares the performance and output quality of different AI codi
 - **Total**: 1 min 0 sec
 - **Modifications**: 1 needed for CDN setup
 
+<img width="1914" height="981" alt="image" src="https://github.com/user-attachments/assets/3dc10894-1efa-4eb3-8e22-41db801b6fb3" />
+
 #### GitHub Copilot (CLI) v0.0.402
 - **Prompt 1**: 19 seconds (1 modification)
 - **Prompt 2**: 31 seconds
 - **Prompt 3**: 56 seconds
 - **Total**: 1 min 46 sec
 - **Modifications**: 1 needed for CDN setup
+
+<img width="1914" height="980" alt="image" src="https://github.com/user-attachments/assets/f39db060-0534-4aad-b15f-b183979dfd71" />
+
 
 ## 📁 Repository Structure
 ```
